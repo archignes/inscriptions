@@ -156,13 +156,7 @@ export default function HomePage() {
 
   async function handleAskGenerate(userContext?: string, askMode: 'ask_doc' | 'ask_me' = 'ask_doc') {
     if (!docState.document || !focusedSelection?.text.trim()) return;
-    const includedComments = includeAskComments
-      ? nearbyOpenComments.map((comment) => ({
-          thread_id: comment.threadId,
-          comment: comment.comment,
-          anchor_text: comment.anchorText
-        }))
-      : [];
+    const includedComments = includeAskComments ? nearbyOpenComments : [];
     const thread = await threadState.generateAsk(
       docState.document.id,
       focusedSelection.text,
@@ -178,13 +172,7 @@ export default function HomePage() {
 
   async function handleRefineGenerate(userDirection?: string, scope: 'selection' | 'block' = 'selection') {
     if (!docState.document || !focusedSelection?.text.trim()) return;
-    const includedComments = includeRefineComments
-      ? nearbyOpenComments.map((comment) => ({
-          thread_id: comment.threadId,
-          comment: comment.comment,
-          anchor_text: comment.anchorText
-        }))
-      : [];
+    const includedComments = includeRefineComments ? nearbyOpenComments : [];
     const scopeHint = scope === 'block' ? 'Scope: current block.' : 'Scope: selected span.';
 
     const [nextProposals, refineThread] = await Promise.all([

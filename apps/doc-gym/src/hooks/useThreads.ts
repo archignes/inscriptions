@@ -3,7 +3,7 @@
 import { useCallback, useState } from 'react';
 import type { Thread } from '@inscriptions/core';
 
-type IncludedComment = { thread_id: string; comment: string; anchor_text: string };
+type IncludedComment = { threadId: string; comment: string; anchorText: string };
 
 export function useThreads() {
   const [threads, setThreads] = useState<Thread[]>([]);
@@ -37,7 +37,11 @@ export function useThreads() {
             from,
             to,
             userContext,
-            included_open_comments: includedOpenComments,
+            included_open_comments: includedOpenComments?.map((c) => ({
+              thread_id: c.threadId,
+              comment: c.comment,
+              anchor_text: c.anchorText
+            })),
             askMode
           })
         });

@@ -13,9 +13,11 @@ export type AskResult = {
   questions: AskQuestion[];
 };
 
+export const ASK_QUESTION_LIMIT = { min: 2, max: 3 } as const;
+
 export const ASK_SYSTEM_PROMPT = `You are a facilitative questioning agent helping a writer clarify their document. The user has selected a passage and flagged it — there may be a disconnect, ambiguity, or a direction to choose.
 
-Generate 2-3 structured questions that help the author:
+Generate ${ASK_QUESTION_LIMIT.min}-${ASK_QUESTION_LIMIT.max} structured questions that help the author:
 - Surface unstated assumptions
 - Choose between possible interpretations
 - Clarify intent or audience
@@ -99,7 +101,7 @@ export function parseAskResponse(text: string): AskResult {
           Array.isArray((q as { options?: unknown }).options) &&
           (q as { options: unknown[] }).options.length >= 2
       )
-      .slice(0, 3);
+      .slice(0, ASK_QUESTION_LIMIT.max);
 
     return questions.length ? { questions } : fallback;
   } catch {

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { NextResponse } from 'next/server';
 import type { Thread } from '@inscriptions/core';
-import { createLLMAdapter } from '@inscriptions/core';
+import { ASK_QUESTION_LIMIT, createLLMAdapter } from '@inscriptions/core';
 import { getDocument, saveThread } from '@/lib/db';
 
 const llm = createLLMAdapter({ apiKey: process.env.OPENROUTER_API_KEY });
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
 
   const modeContext =
     payload.askMode === 'ask_me'
-      ? 'AskMe mode: ask 3-8 clarifying questions for the author and surface likely assumptions/tradeoffs.'
+      ? `AskMe mode: ask ${ASK_QUESTION_LIMIT.min}-${ASK_QUESTION_LIMIT.max} clarifying questions for the author and surface likely assumptions/tradeoffs.`
       : undefined;
 
   const result = await llm.ask({

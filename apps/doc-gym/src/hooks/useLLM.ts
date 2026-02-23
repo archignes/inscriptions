@@ -1,27 +1,12 @@
 'use client';
 
 import { useCallback, useState } from 'react';
-import type { EntailmentResult, RefineProposal, Thread } from '@inscriptions/core';
+import type { RefineProposal } from '@inscriptions/core';
 
-type IncludedComment = { thread_id: string; comment: string; anchor_text: string };
+type IncludedComment = { threadId: string; comment: string; anchorText: string };
 
 export function useLLM() {
   const [isLoading, setIsLoading] = useState(false);
-
-  const generateAsk = useCallback(async (documentId: string, selectedText: string, from: number, to: number, userContext?: string) => {
-    setIsLoading(true);
-    try {
-      const response = await fetch('/api/ask', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ documentId, selectedText, from, to, userContext })
-      });
-      const payload = (await response.json()) as { thread: Thread };
-      return payload.thread;
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
 
   const generateRefine = useCallback(
     async (
@@ -43,7 +28,11 @@ export function useLLM() {
           from,
           to,
           userDirection,
-          included_open_comments: includedOpenComments
+          included_open_comments: includedOpenComments?.map((c) => ({
+            thread_id: c.threadId,
+            comment: c.comment,
+            anchor_text: c.anchorText
+          }))
         })
       });
       const payload = (await response.json()) as { proposals: RefineProposal[] };
@@ -55,25 +44,8 @@ export function useLLM() {
     []
   );
 
-  const checkEntailment = useCallback(async (patchId: string, before: string, after: string, documentId?: string) => {
-    setIsLoading(true);
-    try {
-      const response = await fetch('/api/entailment', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ patchId, before, after, documentId })
-      });
-      const payload = (await response.json()) as { result: EntailmentResult };
-      return payload.result;
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   return {
     isLoading,
-    generateAsk,
-    generateRefine,
-    checkEntailment
+    generateRefine
   };
 }
